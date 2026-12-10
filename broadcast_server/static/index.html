@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Broadcast TUI — LAN Chat &amp; Private AI</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Broadcast</h1>
+      <p class="page-subtitle">1. Shared LAN Chat Room · 2. Private Per-User AI Assistant</p>
+    </div>
+  </div>
+
+  <div class="window" id="terminal-window">
+    <!-- Username Prompt Overlay -->
+    <div class="login-overlay" id="login-overlay">
+      <div class="login-card">
+        <h2 class="login-heading">
+          <span class="diamond">✦</span>
+          <span>Enter Username</span>
+        </h2>
+        <p class="login-sub">
+          Choose a unique username to join the Broadcast Room and Private AI. Two active users cannot share the same name.
+        </p>
+        <form class="login-form" id="login-form" autocomplete="off">
+          <span class="prompt-glyph">›</span>
+          <input
+            id="login-input"
+            type="text"
+            maxlength="32"
+            placeholder="type username (no spaces)..."
+            autofocus
+          />
+          <button type="submit" id="login-btn">Join ↵</button>
+        </form>
+        <div class="login-error" id="login-error"></div>
+      </div>
+    </div>
+
+    <div class="titlebar">
+      <div class="dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="win-title">Broadcast TUI</div>
+      <div class="conn-pill">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-text">connecting...</span>
+      </div>
+    </div>
+
+    <!-- Mode Switcher & Commands Above Chat Section -->
+    <div class="cmd-toolbar">
+      <div class="mode-switcher">
+        <button type="button" class="mode-btn active" data-mode="broadcast">
+          <span>1. # broadcast</span>
+          <span class="unread-dot" id="unread-dot"></span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="private">
+          <span>2. @ private-ai</span>
+        </button>
+      </div>
+
+      <div class="cmd-group" id="cmd-group"></div>
+    </div>
+
+    <!-- 1. Broadcast Room Viewport (Default First) -->
+    <div class="viewport active" id="pane-broadcast">
+      <div class="hero-banner" id="pixel-logo"></div>
+
+      <div class="welcome-box">
+        <div class="welcome-title">
+          <span class="diamond">✦</span>
+          <span>1. Broadcast Room — Connected Devices Chat Here</span>
+        </div>
+        <div class="welcome-meta">
+          <div>Type directly to message everyone on the network · <code>/nick &lt;name&gt;</code> to rename · <code>/ask &lt;prompt&gt;</code> for shared room AI</div>
+          <div>Switch to <code>2. @ private-ai</code> above anytime for your own private 1-on-1 LLM session</div>
+        </div>
+      </div>
+
+      <div class="thread" id="messages-broadcast"></div>
+    </div>
+
+    <!-- 2. Private AI Viewport (Second) -->
+    <div class="viewport" id="pane-private">
+      <div class="welcome-box private-card">
+        <div class="welcome-title">
+          <span class="diamond purple">✦</span>
+          <span>2. Private AI — Isolated Per-Person LLM Session</span>
+        </div>
+        <div class="welcome-meta">
+          <div>Only you see your prompts and streaming Markdown answers here · <code>/reset_memory</code> to clear context · <code>/export</code> to download .md</div>
+          <div id="backend-info">backend: local Ollama / MLX inference</div>
+        </div>
+      </div>
+
+      <div class="thread" id="messages-private"></div>
+    </div>
+
+    <!-- Bottom Input Frame -->
+    <div class="composer-wrap">
+      <form class="composer-box" id="composer-box" autocomplete="off">
+        <span class="composer-context" id="composer-context">broadcast ›</span>
+        <input
+          id="prompt-input"
+          type="text"
+          placeholder="Message everyone in Broadcast Room (or /ask &lt;prompt&gt;)..."
+        />
+        <button type="submit" class="send-key">↵</button>
+      </form>
+    </div>
+
+    <div class="statusbar">
+      <div id="footer-online">online: waiting for login...</div>
+      <div id="footer-model">local LLM</div>
+    </div>
+  </div>
+</body>
+</html>
