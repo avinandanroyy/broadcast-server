@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+import asyncio
+
 import typer
-from rich.console import Console
+
+from broadcast_server.client import run_client
+from broadcast_server.server import BroadcastServer
 
 app = typer.Typer(
     name="broadcast-server",
     help="Real-time WebSocket broadcast server & client with local MLX Qwen 3.5.",
     no_args_is_help=True,
 )
-console = Console()
 
 
 @app.command()
@@ -31,9 +34,13 @@ def start(
     ),
 ) -> None:
     """Start the WebSocket broadcast server."""
-    llm_status = "disabled (--no-llm)" if no_llm else model
-    console.print(f"[bold green]Server CLI ready[/bold green] -> ws://{host}:{port}")
-    console.print(f"Model: [cyan]{llm_status}[/cyan] | Moderation: [cyan]{moderate}[/cyan]")
+    server = BroadcastServer(
+        host=host,
+        port=port,
+        model_id=None if no_llm else model,
+        moderate=moderate,
+    )
+    asyncio.run(server.run())
 
 
 @app.command()
@@ -43,7 +50,7 @@ def connect(
     name: str = typer.Option(..., "--name", "-n", help="Your display username."),
 ) -> None:
     """Connect to the broadcast server as an interactive CLI client."""
-    console.print(f"[bold cyan]Client CLI ready[/bold cyan] -> ws://{host}:{port} as [bold]{name}[/bold]")
+    asyncio.run(run_client(host=host, port=port, name=name))
 
 
 if __name__ == "__main__":
